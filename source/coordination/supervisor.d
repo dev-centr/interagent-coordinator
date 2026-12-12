@@ -53,7 +53,7 @@ int dispatchServe(string[] args, bool asJson, string inheritedDb)
     if (opt.error.length)
     {
         stderr.writeln(opt.error);
-        stderr.writeln("Run agent-coordinator ? serve to see the server flags.");
+        stderr.writeln("Run agent-coordinator help serve to see the server flags.");
         return 1;
     }
     if (opt.manager)
