@@ -14,45 +14,44 @@
 
 === prohelp 0.4.1
 
-* Help comes from prohelp 0.4.1 (DUB `~>0.4.1`): section summaries line up and wrap instead of being cut off, long usage lines wrap with a hanging indent, a docs link that only repeats the repository is hidden, and `?` / `?:i` are not help triggers (use `help`, `-help`, or `-help/i`).
+* Switched help rendering to `prohelp` 0.4.1 (DUB `~>0.4.1`): section summaries align and wrap cleanly, long usage lines wrap with a hanging indent, redundant docs links are hidden, and help triggers use `help`, `-help`, or `-help/i` instead of `?` / `?:i`.
 
 == 2026-11-13
 
 === Serve starts in the background
 
-* `agent-coordinator serve` detaches. It prints the id, the process id, the terminal that started it, `serve stop 1`, and the log path.
-* `serve -listen` stays in this window. `serve status` lists every instance. `serve stop 1` and `serve stop server 1` stop one. `serve stop` stops all of them.
-* One manager tracks those instances and exits when the last one is gone.
-* Two listeners can open the same database file. It uses WAL so a second process waits instead of failing at once.
+* `agent-coordinator serve` now detaches into the background and prints the instance ID, PID, starting terminal, `serve stop 1`, and log path.
+* Added `serve -listen` to run in the foreground, `serve status` to list running instances, `serve stop 1` (or `serve stop server 1`) to stop a single instance, and `serve stop` to stop all instances.
+* Added a background manager process that tracks active instances and exits automatically after the last instance stops.
+* Enabled SQLite WAL mode so concurrent listeners wait on busy writes instead of failing immediately.
 * Detail: link:changelog-details/2026-11-13%20-%20serve-background.adoc[Serve starts in the background].
 
 === Import keeps an omitted plan
 
-* `plan import` can run again after the first load. An omitted `plan` field is stored as an empty string, not as a null that the node table rejects.
+* Allowed `plan import` to re-run safely after initial load; an omitted `plan` field is stored as an empty string instead of a `NULL` rejected by the `nodes` table.
 
 == 2026-11-12
 
 === Help is prohelp
 
-* `agent-coordinator ?` renders `help/agent-coordinator.sdl` through the prohelp library. The help text is not a second copy in the program.
-* A flag may use one dash (`-board`) or the older two-dash spelling.
+* `agent-coordinator ?` renders `help/agent-coordinator.sdl` directly through `prohelp` instead of duplicating help text in D source.
+* Flags accept either single-dash (`-board`) or double-dash (`--board`) syntax.
 
 === Agent coordinator command
 
-* The command is `agent-coordinator`. `plan` is the tree. `schedule wait` writes the wait on a plan step.
-* `agent-coordinator serve` opens the database and the browser on port 17359.
-* The column view on port 17358 still reads its JSON files when this database is down. Those files are not the routine ledger.
+* Renamed the primary CLI to `agent-coordinator`, grouping `plan` (tree management) and `schedule wait` (step wait rows) under one binary.
+* `agent-coordinator serve` opens the SQLite database and serves the local web UI on port `17359`.
+* When this database is offline, the column view on port `17358` continues reading its own JSON files rather than the git-tracked routine ledger.
 * Detail: link:changelog-details/2026-11-12%20-%20agent-coordinator-command.adoc[Agent coordinator command].
 
 === Coordination store
 
-* The plan tree is the record an agent opens. A wait row points at a plan node and keeps the estimate, the status, and the wait-hub id.
-* `coordinationd` on port 17359 serves that database, a local browser, and a hosted API that requires a Dev-Centr hosted token.
-* `coordination` is the thin command: import, tree, wait, record-move, resolve, repair, and doctor.
-* Transcript folders stay aliases of the first chat id. A missed link returns a hint instead of looking like a deleted chat.
+* Added the SQLite plan tree and wait-row schema: each wait row references a plan node and tracks its estimated wait time, status, and `wait-hub` ID.
+* Added `coordinationd` on port `17359` to serve the database, local web UI, and hosted API (authenticated with a Dev-Centr `hosted` token).
+* Added the `coordination` CLI with `import`, `tree`, `wait`, `record-move`, `resolve`, `repair`, and `doctor` subcommands.
+* Preserved transcript folder aliases under the original chat ID so unresolved links return actionable diagnostic hints instead of silently failing.
 * Detail: link:changelog-details/2026-11-12%20-%20coordination-store.adoc[Coordination store].
 
 === First-run help
 
-* Running `coordination` with no arguments leads with what the program stores and the three commands to try first.
-* The full command list stays on that screen, under Look and edit, When a chat folder was renamed, and Other.
+* Bare `coordination` invocation opens with a quick-start summary and three starter commands, followed by the full command list grouped by task (`Look and edit`, `When a chat folder was renamed`, and `Other`).

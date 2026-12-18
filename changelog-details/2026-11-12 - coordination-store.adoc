@@ -2,10 +2,10 @@
 
 == Coordination store
 
-The coordination suite keeps one plan tree in a local database. A wait is a schedule row that references a node in that tree. It does not store a second title or a second dependency list.
+The coordination suite stores one shared plan tree in SQLite. Each wait is a schedule row referencing a node in that tree rather than duplicating titles or dependency lists.
 
-* Library, command, and daemon are one D package. The daemon serves the browser and the HTTP API from that library.
-* Port 17359. Loopback calls need no token. `--public` accepts only a hosted token. A workstation token is the local plan and is refused on the public port with a hint.
-* `record-move` and `resolve` use the same hint fields as the session location file: found, resolved through an older folder, split across folders, never recorded, or missing on disk.
-* The plan-stack wait queue can mirror a phase here. The first write creates the plan node. Later writes change the wait only.
-* Running the command with no arguments leads with a short start path: the daemon, import, and boards. The rest of the screen is the command list.
+* Library, CLI, and daemon share one D package; the daemon serves the web UI and HTTP API on top of that library.
+* Listens on port `17359`. Loopback requests require no token, while `--public` requires a `hosted` token (`workstation` tokens are rejected on the public port with an explanatory hint).
+* `record-move` and `resolve` share the same status codes as the session location file: `found`, `resolved-via-alias`, `workspace-fragmented`, `never-recorded`, or `file-missing`.
+* The `plan-stack` wait queue mirrors phases here by creating the plan node on first write and updating only the wait row on subsequent writes.
+* Bare CLI invocation leads with a quick-start path (starting the daemon, importing plans, and listing boards) above the full command reference.

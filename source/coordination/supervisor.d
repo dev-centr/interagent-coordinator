@@ -173,14 +173,14 @@ string detachCard(string banner, int id, int pid, string address, string spawned
         ~ "spawned by: " ~ spawnedBy ~ "\n"
         ~ "stop: interagent-coordinator serve stop " ~ id.to!string ~ "\n"
         ~ "status: interagent-coordinator serve status\n"
-        ~ "Use -listen when you want the lines in this window.\n"
+        ~ "Pass -listen to stream logs in this terminal.\n"
         ~ logPath;
 }
 
 string listenCard(string banner, int id, int pid, string address, string where)
 {
     return banner ~ "\n"
-        ~ "server " ~ id.to!string ~ " is showing its lines in this window.\n"
+        ~ "server " ~ id.to!string ~ " is running in the foreground.\n"
         ~ "id: " ~ id.to!string ~ "\n"
         ~ "pid: " ~ pid.to!string ~ "\n"
         ~ "address: " ~ address ~ "\n"

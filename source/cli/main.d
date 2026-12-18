@@ -188,7 +188,7 @@ private int runPlan(ref Store store, string dbPath, string[] args, bool asJson)
         return 0;
     }
     stderr.writeln("Unknown plan command " ~ cmd ~ ".");
-    stderr.writeln("Try: agent-coordinator plan boards");
+    stderr.writeln("Try: interagent-coordinator plan boards");
     return 1;
 }
 
@@ -208,7 +208,7 @@ private int runSchedule(ref Store store, string[] args)
         return 0;
     }
     stderr.writeln("Unknown schedule command " ~ cmd ~ ".");
-    stderr.writeln("Try: agent-coordinator schedule wait --board ID --node ID");
+    stderr.writeln("Try: interagent-coordinator schedule wait --board ID --node ID");
     return 1;
 }
 

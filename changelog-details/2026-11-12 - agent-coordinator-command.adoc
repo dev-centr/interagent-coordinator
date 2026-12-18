@@ -2,9 +2,9 @@
 
 == Agent coordinator command
 
-The command a person types is `agent-coordinator`. Planning and scheduling are groups on that command because a wait is a row on a plan step.
+The `agent-coordinator` CLI unifies planning and scheduling into a single command because each wait is stored as a row attached to a plan step.
 
-* `agent-coordinator plan` lists and edits the plan tree, including the chat-folder aliases.
-* `agent-coordinator schedule wait` writes the estimate, the status, and the wait-hub id on a node that already exists.
-* `agent-coordinator serve` is the database and the local browser. The older `coordinationd` executable still starts that same server.
-* When the database is down, the column view keeps its JSON files. It does not read the routine ledger. The routine ledger remains recurring work in git.
+* `agent-coordinator plan` lists and edits the plan tree along with chat-folder aliases.
+* `agent-coordinator schedule wait` writes an estimate, status, and `wait-hub` ID onto an existing plan node.
+* `agent-coordinator serve` runs the database listener and local web UI; the older `coordinationd` executable remains as an alias for the same server.
+* When the database is offline, the column view falls back to its own local JSON files while recurring work stays in the git-tracked routine ledger.

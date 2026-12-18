@@ -1,3 +1,4 @@
+<a id="readme-top"></a>
 <div align="center">
 
 <a href="https://github.com/dev-centr/interagent-coordinator/graphs/contributors"><img src="https://img.shields.io/github/contributors/dev-centr/interagent-coordinator.svg?style=for-the-badge" alt="Contributors"></a>
@@ -8,7 +9,7 @@
 
 # interagent-coordinator
 
-The command is `interagent-coordinator`. It keeps the plan an agent opens, and the schedule row on each step of that plan.
+SQLite store, CLI, and local web UI for tracking agent task plans, wait schedules, and chat transcript links.
 
 [Changelog](CHANGELOG.adoc)
 
@@ -31,30 +32,36 @@ The command is `interagent-coordinator`. It keeps the plan an agent opens, and t
 
 ## About
 
-`interagent-coordinator plan` is the plan tree. A node is a piece of work: its title, what it needs, and a link back to the transcript sentence it came from. `interagent-coordinator schedule` writes the wait on that node: the estimate, the status, and the wait-hub id to check. The wait is not a second copy of the plan.
+`interagent-coordinator plan` manages task plans as a tree of nodes. Each node holds a title, its dependencies, and a link back to the originating chat transcript.
 
-The same database is the fast copy on this machine and, with a hosted token, the copy Dev-Centr serves for other machines. The git routine ledger remains the record for when no database is up.
+`interagent-coordinator schedule` attaches wait rows (an estimated duration, status, and an optional [wait-hub](https://github.com/dev-centr/wait-hub) signal ID) directly to existing plan nodes without duplicating node titles or dependencies.
 
-<p align="right">(<a href="#interagent-coordinator">back to top</a>)</p>
+The same SQLite database backs local workstation use and, when started with `--public` and token authentication, remote access from other machines. Recurring work outside the database stays in a git-tracked routine ledger.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Getting started
 
-LDC and dub. The library's registry is the [DUB registry](https://code.dlang.org/). This repository is the package. Publish it there when you want `dub add interagent-coordinator` instead of a checkout.
+Requires [LDC](https://github.com/ldc-developers/ldc) and [DUB](https://dub.pm/). Clone the repository and build or test with `ldc2`:
 
 ```powershell
-git clone https://github.com/dev-centr/interagent-coordinator.git "$env:code\github.com\dev-centr\interagent-coordinator"
-cd "$env:code\github.com\dev-centr\interagent-coordinator"
+git clone https://github.com/dev-centr/interagent-coordinator.git
+cd interagent-coordinator
 dub build -c cli --compiler=ldc2
 dub test --compiler=ldc2
 ```
 
-The database file is `%LOCALAPPDATA%\AgentWorkspace\interagent-coordinator\interagent-coordinator.db`.
+The library target is also packaged for the [DUB registry](https://code.dlang.org/) under `interagent-coordinator`.
 
-<p align="right">(<a href="#interagent-coordinator">back to top</a>)</p>
+By default, the SQLite database lives at `%LOCALAPPDATA%\AgentWorkspace\interagent-coordinator\interagent-coordinator.db` on Windows, or under `$AGENT_WORKSPACE_ROOT` when set.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Command
 
-`interagent-coordinator` with no arguments lists `plan` and `schedule`. `interagent-coordinator doctor` prints the version, the database path, and the counts. `interagent-coordinator plan resolve` exits 2 when a link does not open and prints a hint: the chat was never recorded, the workspace split the transcript, or the folder is gone.
+Running `interagent-coordinator` with no arguments prints the full CLI help. Use `plan import`, `plan boards`, and `plan tree` to inspect stored plans, `schedule wait` to record waits, and `doctor` to print the version, database path, and board/node/wait counts.
+
+`interagent-coordinator plan resolve` follows a chat transcript link and exits with code `2` and a diagnostic hint if the chat was never recorded, split across workspace folders, or moved.
 
 ```powershell
 dub run -c cli --compiler=ldc2 -- serve
@@ -62,47 +69,48 @@ dub run -c cli --compiler=ldc2 -- plan import
 dub run -c cli --compiler=ldc2 -- plan tree --board <chat-id>
 ```
 
-<p align="right">(<a href="#interagent-coordinator">back to top</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Local app and API
 
-`interagent-coordinator serve` starts that listener in the background on `http://127.0.0.1:17359` and prints `serve stop 1`. `serve -listen` keeps the lines in this window. `serve status` lists each instance and the terminal that started it. The front page is the local browser: boards, the plan tree, the waits under those nodes, transcript folders, and a resolve box.
+`interagent-coordinator serve` starts the HTTP server in the background on `http://127.0.0.1:17359` and prints the instance ID, stop command (`serve stop <id>`), and log path. Pass `-listen` to run in the foreground with logs printed to the current terminal, or run `serve status` to list active instances and the terminals that started them.
 
-`GET /health` returns the version and build id. `GET /api/diagnostics` is the debug dump: paths and counts, no tokens.
+Opening `http://127.0.0.1:17359` in a browser shows the local web UI: boards, the plan tree, active waits, transcript folder aliases, and a link resolution form.
 
-<p align="right">(<a href="#interagent-coordinator">back to top</a>)</p>
+`GET /health` returns the service version and build ID as JSON. `GET /api/diagnostics` returns database paths and record counts in plain text without exposing auth tokens.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Hosted database
 
-`interagent-coordinator serve --public` binds a reachable address and refuses calls that do not carry a hosted token. Issue tokens on the machine itself:
+`interagent-coordinator serve --public` binds on `0.0.0.0` (or the address passed to `--bind`) and requires a `Bearer` token with the `hosted` plan on API calls. Issue tokens from the local machine:
 
 ```powershell
 dub run -c cli --compiler=ldc2 -- account issue --token <secret> --plan hosted --label "dev-centr"
 ```
 
-A workstation token is for this computer. On the public port it gets HTTP 402 and a hint that the online database is the Dev-Centr hosted plan. This build does not charge a card. Dev-Centr issues the hosted token after it sells the plan.
+Missing tokens receive HTTP `401`, and `workstation` tokens receive HTTP `402` on the public port (billing and provisioning happen outside this binary).
 
-If the server is unhealthy, `GET /health` fails and `interagent-coordinator doctor` still reads the local file. Start it again with `interagent-coordinator serve`. The column view on port 17358 keeps reading its JSON files when this database is down. Those files are that view's copy of the schedule. They are not the routine ledger. The routine ledger is recurring work stored in git.
+If the HTTP server goes down, `interagent-coordinator doctor` still reads the local SQLite file directly and `interagent-coordinator serve` restarts the listener. Meanwhile, [plan-stack](https://github.com/dev-centr/plan-stack) on port `17358` falls back to its own local JSON schedule files, which stay separate from any git-tracked routine ledger.
 
-<p align="right">(<a href="#interagent-coordinator">back to top</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Wait queue
 
-[plan-stack](https://github.com/dev-centr/plan-stack) draws the schedule as session columns, with each cell sized by the estimate. The command for the plan and the wait row is `interagent-coordinator`. When that column view saves a phase it sends the plan body into this database once, then updates only the wait row. A later save does not replace a title the plan tree already has. The phase keeps `planNodeId` so the column points at the node.
+[plan-stack](https://github.com/dev-centr/plan-stack) renders scheduled phases as duration-sized session columns and syncs them via `POST /api/queue/mirror`. On the first save it creates the plan node (linked by `planNodeId`), and on later saves it updates only the wait row so existing node titles and dependencies stay intact. Wait rows can reference a [wait-hub](https://github.com/dev-centr/wait-hub) ID for live completion tracking.
 
-[wait-hub](https://github.com/dev-centr/wait-hub) remains the completion signal a wait row can name.
-
-<p align="right">(<a href="#interagent-coordinator">back to top</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Built with
 
-| Role | Piece |
+| Role | Stack |
 | --- | --- |
-| Runtime | LDC |
-| Database | SQLite through [d2sqlite3](https://code.dlang.org/packages/d2sqlite3) |
-| Local app | HTML page served by the daemon |
+| Runtime | [LDC](https://github.com/ldc-developers/ldc) |
+| Database | SQLite via [d2sqlite3](https://code.dlang.org/packages/d2sqlite3) |
+| CLI help | [prohelp](https://code.dlang.org/packages/prohelp) |
+| Local app | Static HTML/JS UI served by the daemon |
 
-<p align="right">(<a href="#coordination">back to top</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## License
 
@@ -110,4 +118,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## Contact
 
-Dev-Centr — [github.com/dev-centr](https://github.com/dev-centr)
+Dev-Centr: [github.com/dev-centr](https://github.com/dev-centr)
