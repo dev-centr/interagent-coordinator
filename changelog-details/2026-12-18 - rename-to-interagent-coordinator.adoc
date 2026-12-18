@@ -1,0 +1,10 @@
+= 2026-12-18
+
+== Rename to interagent-coordinator
+
+Consolidated the split identity (`coordination` package/repo, `agent-coordinator` CLI, `coordinationd` daemon) into a single canonical name: `interagent-coordinator`.
+
+* Repository: `dev-centr/interagent-coordinator`
+* DUB package & CLI binary: `interagent-coordinator`
+* Database path: `%LOCALAPPDATA%\AgentWorkspace\interagent-coordinator\interagent-coordinator.db`
+* Help schema: `help/interagent-coordinator.kdl`

@@ -35,7 +35,7 @@ int main(string[] args)
     }
     if (!rest.length)
     {
-        showProhelp(["agent-coordinator", "-help"]);
+        showProhelp(["interagent-coordinator", "-help"]);
         return 0;
     }
     if (rest[0] == "serve")
@@ -70,7 +70,7 @@ private int run(ref Store store, string dbPath, string[] args, bool asJson)
         if (args.length < 2)
         {
             stderr.writeln("Missing a plan command.");
-            stderr.writeln("Try: agent-coordinator plan boards");
+            stderr.writeln("Try: interagent-coordinator plan boards");
             return 1;
         }
         return runPlan(store, dbPath, args[1 .. $], asJson);
@@ -80,7 +80,7 @@ private int run(ref Store store, string dbPath, string[] args, bool asJson)
         if (args.length < 2)
         {
             stderr.writeln("Missing a schedule command.");
-            stderr.writeln("Try: agent-coordinator schedule wait --board ID --node ID");
+            stderr.writeln("Try: interagent-coordinator schedule wait --board ID --node ID");
             return 1;
         }
         return runSchedule(store, args[1 .. $]);
@@ -100,8 +100,8 @@ private int run(ref Store store, string dbPath, string[] args, bool asJson)
         return 0;
     }
     stderr.writeln("Unknown command " ~ cmd ~ ".");
-    stderr.writeln("Run agent-coordinator --help to see plan, schedule, and serve.");
-    showProhelp(["agent-coordinator", "-help"]);
+    stderr.writeln("Run interagent-coordinator --help to see plan, schedule, and serve.");
+    showProhelp(["interagent-coordinator", "-help"]);
     return 1;
 }
 

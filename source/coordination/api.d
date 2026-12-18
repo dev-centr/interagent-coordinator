@@ -381,7 +381,7 @@ private string versionBody()
 {
     JSONValue doc;
     doc["ok"] = true;
-    doc["service"] = "agent-coordinator";
+    doc["service"] = "interagent-coordinator";
     doc["version"] = coordinationVersion;
     doc["build"] = coordinationBuild;
     return doc.toString();

@@ -5,5 +5,5 @@ enum coordinationBuild = "dev";
 
 string coordinationBanner()
 {
-    return "agent-coordinator " ~ coordinationVersion ~ " (" ~ coordinationBuild ~ ")";
+    return "interagent-coordinator " ~ coordinationVersion ~ " (" ~ coordinationBuild ~ ")";
 }

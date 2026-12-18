@@ -1,6 +1,15 @@
 = Changelog
 :toclevels: 3
 
+== 2026-12-18
+
+=== Rename to interagent-coordinator
+
+* Renamed the repository, DUB package, and canonical CLI from `coordination` / `agent-coordinator` to `interagent-coordinator`.
+* Moved the default database path to `%LOCALAPPDATA%\AgentWorkspace\interagent-coordinator\interagent-coordinator.db`.
+* Removed the legacy `coordinationd` daemon target; `interagent-coordinator serve` covers both foreground and background serving.
+* Detail: link:changelog-details/2026-12-18%20-%20rename-to-interagent-coordinator.adoc[Rename to interagent-coordinator].
+
 == 2026-12-12
 
 === prohelp 0.4.1

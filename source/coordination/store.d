@@ -582,7 +582,7 @@ string defaultDatabasePath()
         else
             root = buildPath(dirName("."), "AgentWorkspace");
     }
-    return buildPath(root, "coordination", "coordination.db");
+    return buildPath(root, "interagent-coordinator", "interagent-coordinator.db");
 }
 
 string diagnosticsText(ref Store store, string dbPath)

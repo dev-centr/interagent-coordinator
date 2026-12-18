@@ -53,7 +53,7 @@ int dispatchServe(string[] args, bool asJson, string inheritedDb)
     if (opt.error.length)
     {
         stderr.writeln(opt.error);
-        stderr.writeln("Run agent-coordinator help serve to see the server flags.");
+        stderr.writeln("Run interagent-coordinator help serve to see the server flags.");
         return 1;
     }
     if (opt.manager)
@@ -171,8 +171,8 @@ string detachCard(string banner, int id, int pid, string address, string spawned
         ~ "pid: " ~ pid.to!string ~ "\n"
         ~ "address: " ~ address ~ "\n"
         ~ "spawned by: " ~ spawnedBy ~ "\n"
-        ~ "stop: agent-coordinator serve stop " ~ id.to!string ~ "\n"
-        ~ "status: agent-coordinator serve status\n"
+        ~ "stop: interagent-coordinator serve stop " ~ id.to!string ~ "\n"
+        ~ "status: interagent-coordinator serve status\n"
         ~ "Use -listen when you want the lines in this window.\n"
         ~ logPath;
 }
@@ -185,7 +185,7 @@ string listenCard(string banner, int id, int pid, string address, string where)
         ~ "pid: " ~ pid.to!string ~ "\n"
         ~ "address: " ~ address ~ "\n"
         ~ "listening in: " ~ where ~ "\n"
-        ~ "stop: agent-coordinator serve stop " ~ id.to!string;
+        ~ "stop: interagent-coordinator serve stop " ~ id.to!string;
 }
 
 private int runBackground(ServeOpts opt, bool asJson)
@@ -369,7 +369,8 @@ private void ensureManager(string dbPath)
 
 private bool coordinatorExe(string exe)
 {
-    return baseName(stripExtension(exe)).toLower().startsWith("agent-coordinator");
+    auto n = baseName(stripExtension(exe)).toLower();
+    return n.startsWith("interagent-coordinator") || n.startsWith("agent-coordinator");
 }
 
 private File nullFile()
@@ -656,7 +657,7 @@ private string stopReply(JSONValue req, ref Inst[] items)
     }
     items = kept;
     if (!found)
-        return fail("No server " ~ id.to!string ~ ". Run agent-coordinator serve status.");
+        return fail("No server " ~ id.to!string ~ ". Run interagent-coordinator serve status.");
     JSONValue ok;
     ok["ok"] = true;
     ok["id"] = id;
@@ -880,7 +881,7 @@ unittest
     assert(parseServerId(["server", "2"]) == 2);
     assert(parseServerId(["server1"]) == 1);
     assert(parseServerId(["nope"]) == -1);
-    auto card = detachCard("agent-coordinator 0.1.0 (dev)", 1, 42, "http://127.0.0.1:17359", "Cursor pid 9", `C:\logs\17359.log`);
+    auto card = detachCard("interagent-coordinator 0.1.0 (dev)", 1, 42, "http://127.0.0.1:17359", "Cursor pid 9", `C:\logs\17359.log`);
     assert(card.canFind("-listen"));
     assert(card.canFind("serve stop 1"));
     auto tail = card.splitLines[$ - 1];

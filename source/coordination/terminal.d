@@ -33,7 +33,7 @@ bool skipProcess(string exe)
     auto n = baseName(exe);
     switch (n)
     {
-    case "agent-coordinator", "coordinationd", "dub", "ldc2", "dmd",
+    case "interagent-coordinator", "agent-coordinator", "dub", "ldc2", "dmd",
             "powershell", "pwsh", "cmd", "conhost", "openconsole":
         return true;
     default:

@@ -1,5 +1,5 @@
-name "coordination"
-description "Plan and schedule for one agent coordinator"
+name "interagent-coordinator"
+description "Plan and schedule store for interagent coordination"
 license "MIT"
 targetType "library"
 sourcePaths "source/coordination"
@@ -17,12 +17,6 @@ configuration "library" {
 
 configuration "cli" {
     targetType "executable"
-    targetName "agent-coordinator"
+    targetName "interagent-coordinator"
     mainSourceFile "source/cli/main.d"
-}
-
-configuration "daemon" {
-    targetType "executable"
-    targetName "coordinationd"
-    mainSourceFile "source/daemon/main.d"
 }
