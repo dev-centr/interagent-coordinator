@@ -12,8 +12,6 @@ enum helpSchema = import("agent-coordinator.kdl");
 InterceptResult showProhelp(string[] args)
 {
     auto cfg = InterceptConfig.fromContent(helpSchema, "agent-coordinator.kdl");
-    if (args.length < 2)
-        return interceptHelp(["agent-coordinator", "-help"], cfg);
     return interceptHelp(args, cfg);
 }
 
