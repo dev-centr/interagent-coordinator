@@ -5,6 +5,7 @@ command "interagent-coordinator" {
     homepage "https://github.com/dev-centr/interagent-coordinator"
     docs "https://github.com/dev-centr/interagent-coordinator#command"
     issues "https://github.com/dev-centr/interagent-coordinator/issues"
+    background "#0E1518"
     topic "start" {
         summary "Three commands to try first"
         inline #true
