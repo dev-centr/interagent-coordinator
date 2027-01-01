@@ -10,8 +10,32 @@ import coordination.kdl : importSessions;
 import coordination.listen : runListen;
 import coordination.prohelp_gate : showProhelp;
 import coordination.store : Store, defaultDatabasePath, diagnosticsText;
+import dui.cli_launch : CliLaunchSpec;
+import dui.window.cli_launch_window : runCliWithLaunchWindow, runServiceWithLaunchWindow;
+import tgc.gcobj;
 
 int main(string[] args)
+{
+    CliLaunchSpec spec;
+    spec.toolName = "Interagent Coordinator";
+    if (coordinatorServeRequested(args))
+        return runServiceWithLaunchWindow(spec, () => runCoordinatorCli(args));
+    return runCliWithLaunchWindow(spec, () => runCoordinatorCli(args));
+}
+
+private bool coordinatorServeRequested(string[] args)
+{
+    foreach (a; args[1 .. $])
+    {
+        auto name = flagName(a);
+        if (name.length)
+            continue;
+        return a == "serve";
+    }
+    return false;
+}
+
+int runCoordinatorCli(string[] args)
 {
     auto helpResult = showProhelp(args);
     if (helpResult.consumed)

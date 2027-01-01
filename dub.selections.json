@@ -1,16 +1,18 @@
 {
 	"fileVersion": 1,
 	"versions": {
-		"assertions": {"path":"../vibrato/unit-threaded/subpackages/assertions"},
+		"bindbc-loader": "1.1.5",
+		"bindbc-wgpu": "0.27.0",
 		"d2sqlite3": "1.0.0",
-		"exception": {"path":"../vibrato/unit-threaded/subpackages/exception"},
-		"from": {"path":"../vibrato/unit-threaded/subpackages/from"},
+		"dew": "0.1.31",
+		"dui": {"version":"f27861ceea44836e4c2754a7b7c6c1a09f53482c","repository":"git+https://github.com/dlang-supplemental/dui.git"},
 		"kdl": "0.2.1",
 		"prohelp": "0.9.0",
-		"runner": {"path":"../vibrato/unit-threaded/subpackages/runner"},
+		"protorpc": "0.1.1",
 		"sdlang-d": "0.10.6",
 		"taggedalgebraic": "0.11.24",
 		"tgc": {"path":"../../dlang-supplemental/tgc"},
-		"unit-threaded": "0.7.55"
+		"unit-threaded": "0.7.55",
+		"vello-d": "0.1.8"
 	}
 }
